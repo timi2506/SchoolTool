@@ -32,6 +32,12 @@ type EntityList<T> = { EntityArray: T[] };
 type HttpResponseMessage = unknown; // .NET response envelope; its fields are not modeled here.
 ```
 
+### T-ResourcePageResponse
+
+```ts
+type ResourcePageResponse = string; // HTML document body loaded through the authenticated browser session.
+```
+
 ## Authentication and site discovery
 
 | Type | Shape observed in ITSDU | Source definition |
@@ -675,7 +681,7 @@ declared as `HttpResponseMessage`. The body for add/update is
 | [`MessageThreadsV3Response`](#t-messagethreadsv3response) | Thread page plus `HasMore` | [`GETinstantMessagesv3.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETinstantMessagesv3.ts) |
 | [`MessageThread`](#t-messagethread) | `InstantMessageThread` | [`GETinstantMessageThread.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETinstantMessageThread.ts) |
 | [`ThreadMessagesResponse`](#t-threadmessagesresponse) | Message entity list and `HasMore` | [`GETinstantMessagesForThread.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETinstantMessagesForThread.ts) |
-| [`MessageRecipients`](#t-messagerecipients) | Array of `InstantMessageRecipient` | [`GETinstantMessagesRecipientsSearch.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETinstantMessagesRecipientsSearch.ts) |
+| [`MessageRecipients`](#t-messagerecipients) | Array of `InstantMessageRecipient` | [`GETinstantMessagesRecipientsSearch.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETinstantMessagesRecipientsSearch.ts) |
 | [`UnreadInstantMessageCount`](#t-unreadinstantmessagecount) | Number | [`GETunreadInstantMessagesCount.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/GETunreadInstantMessagesCount.ts) |
 | [`SentMessageThread`](#t-sentmessagethread) | `InstantMessageThread` | [`POSTinstantMessagev2.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/POSTinstantMessagev2.ts) |
 | [`MessageAttachmentResponse`](#t-messageattachmentresponse) | Array of string pairs | [`POSTmessageAttachment.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/POSTmessageAttachment.ts) |

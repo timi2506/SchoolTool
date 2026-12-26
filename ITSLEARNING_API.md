@@ -26,6 +26,7 @@ and response shapes may change or be unavailable on another site.
 | GET | `https://sdu.itslearning.com/restapi/sites/{customerId}/v1` | Public site lookup used after selection; returns [SiteConfiguration](docs/ITSLEARNING_API_TYPES.md#t-siteconfiguration). |
 | GET | `{site}/oauth2/authorize.aspx` | OAuth authorization-code sign-in. Query: `client_id`, random `state`, `response_type=code`, `scope=SCOPE`, `redirect_uri=itsl-itslearning://login`. On success, redirects with [OAuthCallback](docs/ITSLEARNING_API_TYPES.md#t-oauthcallback). |
 | POST | `{site}/restapi/oauth2/token` | OAuth token exchange and refresh. Form fields: `grant_type`, `client_id`, plus `code` for `authorization_code` or `refresh_token` for `refresh_token`. Returns [OAuthTokenResponse](docs/ITSLEARNING_API_TYPES.md#t-oauthtokenresponse). |
+| GET | `{site}/restapi/personal/sso/url/v1` | Request an SSO URL for a supplied `url`; returns [SSOUrlResponse](docs/ITSLEARNING_API_TYPES.md#t-ssourlresponse). |
 
 The authorization code is returned through the `itsl-itslearning://login` redirect. The
 token request uses `application/x-www-form-urlencoded`. ITSDU stores tokens using OS-backed
@@ -84,9 +85,10 @@ resource host is `https://resource.itslearning.com`; file downloads use
 `/Proxy/DownloadRedirect.ashx?LearningObjectId={id}&LearningObjectInstanceId={id}`. File
 repository metadata and direct download URLs are discovered from page-provided URLs. Office
 documents and media similarly use page/form/iframe URLs that vary by resource; they are not
-fixed API routes in the source. File-repository metadata and downloaded file data are
-described by [FileRepository](docs/ITSLEARNING_API_TYPES.md#t-filerepository) and
-[DownloadedFile](docs/ITSLEARNING_API_TYPES.md#t-downloadedfile), respectively.
+fixed API routes in the source. The navigation returns [ResourcePageResponse](docs/ITSLEARNING_API_TYPES.md#t-resourcepageresponse);
+the download route returns file bytes, which ITSDU exposes as [DownloadedFile](docs/ITSLEARNING_API_TYPES.md#t-downloadedfile).
+File-repository metadata discovered from page-provided URLs is represented by
+[FileRepository](docs/ITSLEARNING_API_TYPES.md#t-filerepository).
 
 ## Calendar and planner
 
@@ -104,13 +106,14 @@ described by [FileRepository](docs/ITSLEARNING_API_TYPES.md#t-filerepository) an
 
 ITSDU's `GETcoursePlanElements` hook calls Electron scraping code rather than a typed REST
 endpoint. It loads the legacy `/Planner/Planner.aspx?CourseID={courseId}&Filter=-1` page
-through SSO and extracts topic and plan content from HTML.
+through SSO and extracts [LegacyPlannerTopicList](docs/ITSLEARNING_API_TYPES.md#t-legacyplannertopiclist)
+and [LegacyPlannerElements](docs/ITSLEARNING_API_TYPES.md#t-legacyplannerelements) from HTML.
 
 ITSDU also issues a legacy cookie-authenticated request:
 
 | Method | Endpoint | Known inputs / purpose |
 | --- | --- | --- |
-| POST | `https://sdu.itslearning.com/RestApi/planner/plan/multiple/forTopic` | Fetch plans/elements for `courseId` and `topicId`. JSON body also includes `isSearching`, `searchText`, `pageNumber`, `pageSize`, `sort`, `filter`, chunk settings, `start`, `end`, `childId`, `dashboardHierarchyId`, `dashboardName`, and `currentDisplayMode`. The response is [LegacyPlannerForTopicResponse](docs/ITSLEARNING_API_TYPES.md#t-legacyplannerelements) and its `gridData` is parsed into [LegacyPlannerElements](docs/ITSLEARNING_API_TYPES.md#t-legacyplannerelements). |
+| POST | `https://sdu.itslearning.com/RestApi/planner/plan/multiple/forTopic` | Fetch plans/elements for `courseId` and `topicId`. JSON body also includes `isSearching`, `searchText`, `pageNumber`, `pageSize`, `sort`, `filter`, chunk settings, `start`, `end`, `childId`, `dashboardHierarchyId`, `dashboardName`, and `currentDisplayMode`. The response is [LegacyPlannerForTopicResponse](docs/ITSLEARNING_API_TYPES.md#t-legacyplannerfortopicresponse) and its `gridData` is parsed into [LegacyPlannerElements](docs/ITSLEARNING_API_TYPES.md#t-legacyplannerelements). |
 
 This legacy route uses browser-session cookies obtained after SSO, not the shared
 `access_token` query convention. The path spelling/case is recorded as found in source.
@@ -178,11 +181,11 @@ itslearning APIs:
 
 | Method | Endpoint | Owner / use |
 | --- | --- | --- |
-| GET | `https://if.oembeditslearning.com/iframely` | itslearning-branded oEmbed preview service. Query: `url`, `v=1`, `app=1`, `lazy=1`, `iframe=1`. |
-| GET | `https://itsdu.danielz.dev/api/checkFile/{elementId}` | ITSDU-hosted file-check service. |
-| GET | `https://itsdu.danielz.dev/api/chats/{userId}` | ITSDU-hosted chat-history service. Query: `pageIndex`, `pageSize`. |
-| GET | `https://itsdu.danielz.dev/api/messages/{elementId}/{userId}` | ITSDU-hosted AI/chat message-history service. Query: `pageIndex`, `pageSize`. |
-| POST | `https://itsdu.danielz.dev/api/message/{elementId}` | ITSDU-hosted AI/chat service. JSON body: `{message, userId}`. |
+| GET | `https://if.oembeditslearning.com/iframely` | itslearning-branded oEmbed preview service. Query: `url`, `v=1`, `app=1`, `lazy=1`, `iframe=1`. Returns [LinkPreview](docs/ITSLEARNING_API_TYPES.md#t-linkpreview). |
+| GET | `https://itsdu.danielz.dev/api/checkFile/{elementId}` | ITSDU-hosted file-check service; returns [CheckFileResponse](docs/ITSLEARNING_API_TYPES.md#t-checkfileresponse). |
+| GET | `https://itsdu.danielz.dev/api/chats/{userId}` | ITSDU-hosted chat-history service. Query: `pageIndex`, `pageSize`. Returns [PreviousChatsResponse](docs/ITSLEARNING_API_TYPES.md#t-previouschatsresponse). |
+| GET | `https://itsdu.danielz.dev/api/messages/{elementId}/{userId}` | ITSDU-hosted AI/chat message-history service. Query: `pageIndex`, `pageSize`. Returns [PreviousMessagesResponse](docs/ITSLEARNING_API_TYPES.md#t-previousmessagesresponse). |
+| POST | `https://itsdu.danielz.dev/api/message/{elementId}` | ITSDU-hosted AI/chat service. JSON body: `{message, userId}`. The source declares no response type ([AIMessageResponse](docs/ITSLEARNING_API_TYPES.md#t-aimessageresponse)). |
 
 These entries are included to make the upstream app's known integrations explicit; they are
 not operated or specified by itslearning.
