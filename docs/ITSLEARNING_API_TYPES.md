@@ -10,7 +10,9 @@ declared inline in the endpoint type. Consult the linked upstream definition for
 current structural model. An endpoint that does not return a useful body is marked `Void`;
 the service may still send an empty success response or an HTTP status body. These are
 illustrative Swift-like schemas; `?` means the field may be absent or null in the source
-shape. `Any` fields are intentionally opaque and are not directly `Decodable`.
+shape. Live responses can omit fields that ITSDU's static types mark as required; observed
+omissions are marked optional here. `Any` fields are intentionally opaque and are not
+directly `Decodable`.
 
 ## Shared response helpers
 
@@ -151,13 +153,17 @@ struct CurrentPerson: Decodable {
   let CanAccessPersonalSettings: Bool
   let CanAccessInstantMessageSystem: Bool
   let TimeZoneId: String
-  let Use12TimeFormat: Bool
+  let Use12TimeFormat: Bool?
   let SyncKey: String
   let CanAccessCourse: Bool
   let iCalFavoriteOnlyUrl: String
   let HasHigherEducationLanguage: Bool
 }
 ```
+
+`Use12TimeFormat` is optional even though ITSDU's TypeScript type declares it required:
+live itslearning responses have been observed omitting this key, which otherwise causes
+`DecodingError.keyNotFound`.
 
 <a id="t-person"></a>
 ### Person
