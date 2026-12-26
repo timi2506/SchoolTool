@@ -20,14 +20,14 @@ struct Page<Element: Decodable>: Decodable {
   let Total: Int
   let CurrentPageIndex: Int
   let PageSize: Int
-};
+}
 
 struct PageLowercase<Element: Decodable>: Decodable {
   let entityArray: [Element]
   let total: Int
   let currentPageIndex: Int
   let pageSize: Int
-};
+}
 
 struct EntityList<Element: Decodable>: Decodable {
   let EntityArray: [Element]
@@ -564,6 +564,12 @@ struct Attributes: Decodable {
   let id: String
   let `class`: String
   let dataTopicId: String
+
+  enum CodingKeys: String, CodingKey {
+    case id
+    case `class`
+    case dataTopicId = "data-topic-id"
+  }
 }
 
 typealias LegacyPlannerTopicList = [LegacyPlannerTopic]
