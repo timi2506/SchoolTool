@@ -5,37 +5,42 @@ Type names and known fields are taken from ITSDU's API type definitions at commi
 [`32821814ee68f7bc7fdb39ff90a892f235d0914a`](https://github.com/DanielZ1337/ITSDU/tree/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types).
 
 These are observed client types, not guarantees about every itslearning installation.
-`unknown` means the repository imports a vendor entity whose complete fields are not
+`Any` means the repository imports a vendor entity whose complete fields are not
 declared inline in the endpoint type. Consult the linked upstream definition for its
-current structural model. An endpoint that does not return a useful body is marked `void`;
-the service may still send an empty success response or an HTTP status body.
+current structural model. An endpoint that does not return a useful body is marked `Void`;
+the service may still send an empty success response or an HTTP status body. These are
+illustrative Swift-like schemas; `?` means the field may be absent or null in the source
+shape. `Any` fields are intentionally opaque and are not directly `Decodable`.
 
 ## Shared response helpers
 
-```ts
-type Page<T> = {
-  EntityArray: T[];
-  Total: number;
-  CurrentPageIndex: number;
-  PageSize: number;
+```swift
+struct Page<Element: Decodable>: Decodable {
+  let EntityArray: [Element]
+  let Total: Int
+  let CurrentPageIndex: Int
+  let PageSize: Int
 };
 
-type PageLowercase<T> = {
-  entityArray: T[];
-  total: number;
-  currentPageIndex: number;
-  pageSize: number;
+struct PageLowercase<Element: Decodable>: Decodable {
+  let entityArray: [Element]
+  let total: Int
+  let currentPageIndex: Int
+  let pageSize: Int
 };
 
-type EntityList<T> = { EntityArray: T[] };
+struct EntityList<Element: Decodable>: Decodable {
+  let EntityArray: [Element]
+}
 
-type HttpResponseMessage = unknown; // .NET response envelope; its fields are not modeled here.
+typealias HttpResponseMessage = Any // .NET response envelope; its fields are not modeled here.
 ```
 
-### T-ResourcePageResponse
+<a id="t-resourcepageresponse"></a>
+### ResourcePageResponse
 
-```ts
-type ResourcePageResponse = string; // HTML document body loaded through the authenticated browser session.
+```swift
+typealias ResourcePageResponse = String // HTML loaded through the authenticated browser session.
 ```
 
 ## Authentication and site discovery
@@ -49,69 +54,75 @@ type ResourcePageResponse = string; // HTML document body loaded through the aut
 | [`OAuthTokenResponse`](#t-oauthtokenresponse) | OAuth access/refresh token response | [`electron/services/itslearning/auth/auth-service.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/electron/services/itslearning/auth/auth-service.ts) |
 | [`SSOUrlResponse`](#t-ssourlresponse) | SSO URL in `Url` | [`GETssoUrl.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/sso/GETssoUrl.ts) |
 
-### T-OrganisationDirectoryResponse
+<a id="t-organisationdirectoryresponse"></a>
+### OrganisationDirectoryResponse
 
-```ts
-type OrganisationDirectoryResponse = Page<Organisation>;
+```swift
+typealias OrganisationDirectoryResponse = Page<Organisation>
 ```
 
-### T-Organisation
+<a id="t-organisation"></a>
+### Organisation
 
-```ts
-type Organisation = {
-  CustomerId: number;
-  SiteName: string;
-  SchoolName: string;
-  IsSite: boolean;
-};
+```swift
+struct Organisation: Decodable {
+  let CustomerId: Int
+  let SiteName: String
+  let SchoolName: String
+  let IsSite: Bool
+}
 ```
 
-### T-SiteConfiguration
+<a id="t-siteconfiguration"></a>
+### SiteConfiguration
 
-```ts
-type SiteConfiguration = {
-  IsFronterUpgradedSite: boolean;
-  IsParentAppEnabled: boolean;
-  OrgApiBaseUrl: string;
-  CustomerId: number;
-  Title: string;
-  ShortName: string;
-  CultureName: string;
-  BaseUrl: string;
-  IsPersonalRestApiEnabled: boolean;
-  ShowCustomerInDropdownList: boolean;
-  CountryCode: string;
-  StateCode: string;
-  Segment: number;
-};
+```swift
+struct SiteConfiguration: Decodable {
+  let IsFronterUpgradedSite: Bool
+  let IsParentAppEnabled: Bool
+  let OrgApiBaseUrl: String
+  let CustomerId: Int
+  let Title: String
+  let ShortName: String
+  let CultureName: String
+  let BaseUrl: String
+  let IsPersonalRestApiEnabled: Bool
+  let ShowCustomerInDropdownList: Bool
+  let CountryCode: String
+  let StateCode: String
+  let Segment: Int
+}
 ```
 
-### T-OAuthCallback
+<a id="t-oauthcallback"></a>
+### OAuthCallback
 
-```ts
-type OAuthCallback = {
-  code: string;
-  state: string;
-};
+```swift
+struct OAuthCallback: Decodable {
+  let code: String
+  let state: String
+}
 ```
 
-### T-OAuthTokenResponse
+<a id="t-oauthtokenresponse"></a>
+### OAuthTokenResponse
 
-```ts
-type OAuthTokenResponse = {
-  access_token: string;
-  token_type?: string;
-  refresh_token: string;
-  expires_in?: number;
-};
+```swift
+struct OAuthTokenResponse: Decodable {
+  let access_token: String
+  let token_type: String?
+  let refresh_token: String
+  let expires_in: Int?
+}
 ```
 
-### T-SSOUrlResponse
+<a id="t-ssourlresponse"></a>
+### SSOUrlResponse
 
-```ts
-type SSOUrlResponse = {
-  Url: string;
-};
+```swift
+struct SSOUrlResponse: Decodable {
+  let Url: String
+}
 ```
 
 ## People and profile
@@ -123,49 +134,53 @@ type SSOUrlResponse = {
 | [`PersonRelations`](#t-personrelations) | Array of `Relation` | [`GETpersonsRelations.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/person/GETpersonsRelations.ts) |
 | [`ProfileImageUpdateResponse`](#t-profileimageupdateresponse) | `success`, `message` | [`POSTpersonUpdateProfileImage.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/person/POSTpersonUpdateProfileImage.ts) |
 
-### T-CurrentPerson
+<a id="t-currentperson"></a>
+### CurrentPerson
 
-```ts
-type CurrentPerson = {
-  PersonId: number;
-  FirstName: string;
-  LastName: string;
-  FullName: string;
-  Language: string;
-  ProfileImageUrl: string;
-  iCalUrl: string;
-  CanAccessMessageSystem: boolean;
-  CanAccessCalendar: boolean;
-  CanAccessPersonalSettings: boolean;
-  CanAccessInstantMessageSystem: boolean;
-  TimeZoneId: string;
-  Use12TimeFormat: boolean;
-  SyncKey: string;
-  CanAccessCourse: boolean;
-  iCalFavoriteOnlyUrl: string;
-  HasHigherEducationLanguage: boolean;
-};
+```swift
+struct CurrentPerson: Decodable {
+  let PersonId: Int
+  let FirstName: String
+  let LastName: String
+  let FullName: String
+  let Language: String
+  let ProfileImageUrl: String
+  let iCalUrl: String
+  let CanAccessMessageSystem: Bool
+  let CanAccessCalendar: Bool
+  let CanAccessPersonalSettings: Bool
+  let CanAccessInstantMessageSystem: Bool
+  let TimeZoneId: String
+  let Use12TimeFormat: Bool
+  let SyncKey: String
+  let CanAccessCourse: Bool
+  let iCalFavoriteOnlyUrl: String
+  let HasHigherEducationLanguage: Bool
+}
 ```
 
-### T-Person
+<a id="t-person"></a>
+### Person
 
-```ts
-type Person = PersonSimple; // Vendor entity; see linked source model.
+```swift
+typealias Person = PersonSimple // Vendor entity; see linked source model.
 ```
 
-### T-PersonRelations
+<a id="t-personrelations"></a>
+### PersonRelations
 
-```ts
-type PersonRelations = Relation[]; // Vendor entity; see linked source model.
+```swift
+typealias PersonRelations = [Relation] // Vendor entity; see linked source model.
 ```
 
-### T-ProfileImageUpdateResponse
+<a id="t-profileimageupdateresponse"></a>
+### ProfileImageUpdateResponse
 
-```ts
-type ProfileImageUpdateResponse = {
-  success: boolean;
-  message: string;
-};
+```swift
+struct ProfileImageUpdateResponse: Decodable {
+  let success: Bool
+  let message: String
+}
 ```
 
 ## Courses and course cards
@@ -182,76 +197,87 @@ type ProfileImageUpdateResponse = {
 | [`CourseParticipantsResponse`](#t-courseparticipantsresponse) | Paged `CourseParticipant` | [`GETcourseParticipants.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/courses/GETcourseParticipants.ts) |
 | [`CourseGrades`](#t-coursegrades) | Assessment items, scales and score flag | [`GETcourseGrades.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/courses/GETcourseGrades.ts) |
 
-### T-CoursesV3Response
+<a id="t-coursesv3response"></a>
+### CoursesV3Response
 
-```ts
-type CoursesV3Response = Page<PersonCourseCardData>;
+```swift
+typealias CoursesV3Response = Page<PersonCourseCardData>
 ```
 
-### T-CourseResponse
+<a id="t-courseresponse"></a>
+### CourseResponse
 
-```ts
-type CourseResponse = Course; // Vendor entity; see linked source model.
+```swift
+typealias CourseResponse = Course // Vendor entity; see linked source model.
 ```
 
-### T-CourseCardsResponse
+<a id="t-coursecardsresponse"></a>
+### CourseCardsResponse
 
-```ts
-type CourseCardsResponse = Page<CourseCard>;
+```swift
+typealias CourseCardsResponse = Page<CourseCard>
 ```
 
 Starred and unstarred endpoints return this same response type.
 
-### T-CourseCardSettings
+<a id="t-coursecardsettings"></a>
+### CourseCardSettings
 
-```ts
-type CourseCardSettings = ItslearningRestApiEntitiesCourseCardSettings; // Vendor entity.
+```swift
+typealias CourseCardSettings = ItslearningRestApiEntitiesCourseCardSettings // Vendor entity.
 ```
 
 GET returns this type; POST accepts the same shape and returns this type.
 
-### T-CourseCardRankUpdateResponse
+<a id="t-coursecardrankupdateresponse"></a>
+### CourseCardRankUpdateResponse
 
-```ts
-type CourseCardRankUpdateResponse = HttpResponseMessage;
+```swift
+typealias CourseCardRankUpdateResponse = HttpResponseMessage
 ```
 
-### T-CourseFavoriteUpdateResponse
+<a id="t-coursefavoriteupdateresponse"></a>
+### CourseFavoriteUpdateResponse
 
-```ts
-type CourseFavoriteUpdateResponse = HttpResponseMessage;
+```swift
+typealias CourseFavoriteUpdateResponse = HttpResponseMessage
 ```
 
-### T-CourseFeatures
+<a id="t-coursefeatures"></a>
+### CourseFeatures
 
-```ts
-type CourseFeatures = {
-  Name: string;
-  Url: string;
-  Features: {
-    Name: string;
-    Url: string;
-    Features: unknown;
-  }[];
-};
+```swift
+struct CourseFeatures: Decodable {
+  let Name: String
+  let Url: String
+  let Features: [CourseFeature]
+}
+
+struct CourseFeature: Decodable {
+    let Name: String
+    let Url: String
+    let Features: Any
+}
 ```
 
-### T-CourseParticipantsResponse
+<a id="t-courseparticipantsresponse"></a>
+### CourseParticipantsResponse
 
-```ts
-type CourseParticipantsResponse = Page<CourseParticipant>;
+```swift
+typealias CourseParticipantsResponse = Page<CourseParticipant>
 ```
 
-### T-CourseGrades
+<a id="t-coursegrades"></a>
+### CourseGrades
 
-```ts
-type CourseGrades = {
-  AssessmentRecordItems: AssessmentRecordItem[];
-  AssessmentRecordItemsCount: number;
-  FinalAssessmentRecordItems: AssessmentRecordItem[];
-  AssessmentScales: AssessmentScale[];
-  IsScoreInUse: boolean;
-};
+```swift
+struct CourseGrades: Decodable {
+  let AssessmentRecordItems: [AssessmentRecordItem]
+  let AssessmentRecordItemsCount: Int
+  let FinalAssessmentRecordItems: [AssessmentRecordItem]
+  let AssessmentScales: [AssessmentScale]
+  let IsScoreInUse: Bool
+}
 ```
 
 ## Course resources and files
@@ -264,83 +290,91 @@ type CourseGrades = {
 | [`CourseResourceInfo`](#t-courseresourceinfo) | `CourseResourceWithRole` | [`GETcourseResourceInfo.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/courses/GETcourseResourceInfo.ts) |
 | [`LastUpdatedCourseResources`](#t-lastupdatedcourseresources) | `EntityList<CourseResource>` | [`GETcourseLastThreeUpdatedResources.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/courses/GETcourseLastThreeUpdatedResources.ts) |
 | [`BulletinElementsResponse`](#t-bulletinelementsresponse) | Paged `ElementLink` | [`GETlightbulletinResources.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/lightbulletin/GETlightbulletinResources.ts) |
-| [`SSOUrlResponse`](#t-ssourlresponse) | `{Url: string}` | [`GETssoUrl.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/sso/GETssoUrl.ts) |
+| [`SSOUrlResponse`](#t-ssourlresponse) | `Url: String` | [`GETssoUrl.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/sso/GETssoUrl.ts) |
 | [`FileRepository`](#t-filerepository) | File metadata and direct URL | [`resources.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/electron/services/itslearning/resources/resources.ts) |
 | [`DownloadedFile`](#t-downloadedfile) | Bytes, file name, MIME type and size | [`resources.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/electron/services/itslearning/resources/resources.ts) |
 
-### T-CourseResourcesResponse
+<a id="t-courseresourcesresponse"></a>
+### CourseResourcesResponse
 
-```ts
-type CourseResourcesResponse = {
-  Resources: EntityList<CourseResource>;
-  AddElementUrl: string;
-};
+```swift
+struct CourseResourcesResponse: Decodable {
+  let Resources: EntityList<CourseResource>
+  let AddElementUrl: String
+}
 ```
 
 Returned by both course-root and folder-resource GETs.
 
-### T-ExtendedCourseResourcesResponse
+<a id="t-extendedcourseresourcesresponse"></a>
+### ExtendedCourseResourcesResponse
 
-```ts
-type ExtendedCourseResourcesResponse = Page<CourseResource>;
+```swift
+typealias ExtendedCourseResourcesResponse = Page<CourseResource>
 ```
 
-### T-CourseResourceSearchResponse
+<a id="t-courseresourcesearchresponse"></a>
+### CourseResourceSearchResponse
 
-```ts
-type CourseResourceSearchResponse = CourseResourcesResponse;
+```swift
+typealias CourseResourceSearchResponse = CourseResourcesResponse
 ```
 
-### T-CourseResourceInfo
+<a id="t-courseresourceinfo"></a>
+### CourseResourceInfo
 
-```ts
-type CourseResourceInfo = CourseResourceWithRole; // Vendor entity; fields include course/resource metadata.
+```swift
+typealias CourseResourceInfo = CourseResourceWithRole // Vendor entity; fields include course/resource metadata.
 ```
 
-### T-LastUpdatedCourseResources
+<a id="t-lastupdatedcourseresources"></a>
+### LastUpdatedCourseResources
 
-```ts
-type LastUpdatedCourseResources = EntityList<CourseResource>;
+```swift
+typealias LastUpdatedCourseResources = EntityList<CourseResource>
 ```
 
-### T-BulletinElementsResponse
+<a id="t-bulletinelementsresponse"></a>
+### BulletinElementsResponse
 
-```ts
-type BulletinElementsResponse = Page<ElementLink>;
+```swift
+typealias BulletinElementsResponse = Page<ElementLink>
 ```
 
-### T-FileRepository
+<a id="t-filerepository"></a>
+### FileRepository
 
-```ts
-type FileRepository = {
-  fileId: string;
-  bucket: string;
-  filePath: string;
-  fileName: string;
-  fileSize: number;
-  mimeType: string;
-  created: string;
-  createdPersonId: number;
-  createdCustomerId: number;
-  modified: string;
-  modifiedPersonId: number;
-  modifiedCustomerId: number;
-  anonymousRead: boolean;
-  isTempFile: boolean;
-  directUrl: string;
-  status: string;
-};
+```swift
+struct FileRepository: Decodable {
+  let fileId: String
+  let bucket: String
+  let filePath: String
+  let fileName: String
+  let fileSize: Int
+  let mimeType: String
+  let created: String
+  let createdPersonId: Int
+  let createdCustomerId: Int
+  let modified: String
+  let modifiedPersonId: Int
+  let modifiedCustomerId: Int
+  let anonymousRead: Bool
+  let isTempFile: Bool
+  let directUrl: String
+  let status: String
+}
 ```
 
-### T-DownloadedFile
+<a id="t-downloadedfile"></a>
+### DownloadedFile
 
-```ts
-type DownloadedFile = {
-  arrayBuffer: ArrayBuffer;
-  size: number;
-  name: string;
-  type: string; // MIME type
-};
+```swift
+struct DownloadedFile {
+  let arrayBuffer: Data
+  let size: Int
+  let name: String
+  let type: String // MIME type
+}
 ```
 
 The file-resource REST route itself returns `CourseResourceInfo`; downloads follow
@@ -360,179 +394,219 @@ SSO/browser redirects and return bytes, not a stable JSON response.
 | [`LegacyPlannerTopicList`](#t-legacyplannertopiclist) | Scraped topic summary objects | [`download-handler.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/electron/handlers/download-handler.ts) |
 | [`LegacyPlannerElements`](#t-legacyplannerelements) | Scraped plan rows with resource/activity links | [`download-handler.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/electron/handlers/download-handler.ts) |
 
-### T-CalendarEventsResponse
+<a id="t-calendareventsresponse"></a>
+### CalendarEventsResponse
 
-```ts
-type CalendarEventsResponse = Page<CalendarEventV2>;
+```swift
+typealias CalendarEventsResponse = Page<CalendarEventV2>
 ```
 
-### T-CalendarEvent
+<a id="t-calendarevent"></a>
+### CalendarEvent
 
-```ts
-type CalendarEvent = {
-  EventUrl: string;
-  HasMoreContent: boolean;
-  Bookings: { Name: string }[];
-  ElementLinks: ElementLink[];
-  PlanLinks: PlanLink[];
-  EventId: number;
-  FromDate: string;
-  ToDate: string;
-  EventTitle: string;
-  Description: string;
-  ImportDescription: string;
-  EventType: CalendarEventType;
-  LocationId: number;
-  LocationGroupId: number;
-  LocationColor: string;
-  LocationFillColor: string;
-  LocationTitle: string;
-  LocationFriendlyName: string;
-  HidePersonalWordForPersonalEvent: boolean;
-  AttendanceDetails: {
-    KeepAttendancePageUrl: string;
-    AttendanceStatistics: { Present: number; Absent: number; Excluded: number };
-  };
-};
+```swift
+struct CalendarEvent: Decodable {
+  let EventUrl: String
+  let HasMoreContent: Bool
+  let Bookings: [Booking]
+  let ElementLinks: [ElementLink]
+  let PlanLinks: [PlanLink]
+  let EventId: Int
+  let FromDate: String
+  let ToDate: String
+  let EventTitle: String
+  let Description: String
+  let ImportDescription: String
+  let EventType: CalendarEventType
+  let LocationId: Int
+  let LocationGroupId: Int
+  let LocationColor: String
+  let LocationFillColor: String
+  let LocationTitle: String
+  let LocationFriendlyName: String
+  let HidePersonalWordForPersonalEvent: Bool
+  let AttendanceDetails: AttendanceDetails
+}
+
+struct Booking: Decodable {
+  let Name: String
+}
+
+struct AttendanceDetails: Decodable {
+  let KeepAttendancePageUrl: String
+  let AttendanceStatistics: AttendanceStatistics
+}
+
+struct AttendanceStatistics: Decodable {
+  let Present: Int
+  let Absent: Int
+  let Excluded: Int
+}
 ```
 
-### T-CourseCalendarEventsResponse
+<a id="t-coursecalendareventsresponse"></a>
+### CourseCalendarEventsResponse
 
-```ts
-type CourseCalendarEventsResponse = Page<PersonalCalendarEvent>;
+```swift
+typealias CourseCalendarEventsResponse = Page<PersonalCalendarEvent>
 ```
 
-### T-CoursePlansResponse
+<a id="t-courseplansresponse"></a>
+### CoursePlansResponse
 
-```ts
-type CoursePlansResponse = Page<PlannerPlanPreview>;
+```swift
+typealias CoursePlansResponse = Page<PlannerPlanPreview>
 ```
 
-### T-CoursePlanCounts
+<a id="t-courseplancounts"></a>
+### CoursePlanCounts
 
-```ts
-type CoursePlanCounts = {
-  allPlansCount: string;
-  currentPlansCount: string;
-  pastPlansCount: string;
-  withoutDatePlansCount: string;
-  topicsCount: string;
-};
+```swift
+struct CoursePlanCounts: Decodable {
+  let allPlansCount: String
+  let currentPlansCount: String
+  let pastPlansCount: String
+  let withoutDatePlansCount: String
+  let topicsCount: String
+}
 ```
 
-### T-CoursePlanPage
+<a id="t-courseplanpage"></a>
+### CoursePlanPage
 
-```ts
-type CoursePlanPage = PageLowercase<Plan>;
+```swift
+typealias CoursePlanPage = PageLowercase<Plan>
 
-type Plan = {
-  id: number;
-  isActive: boolean;
-  title: string;
-  url: string;
-  description: string;
-  displayDescription: string;
-  isDescriptionPlainText: boolean;
-  imageUrl: string;
-  start: string;
-  stop: string;
-  activeFromDT: unknown;
-  elements: ToolElement[];
-  learningObjectives: unknown[];
-  topic?: Topic;
-  customFields: unknown;
-  fields: unknown;
-  orderNumber: number;
-  orderNumberInTopic: number;
-  pinned: boolean;
-  classHours: number;
-};
+struct Plan: Decodable {
+  let id: Int
+  let isActive: Bool
+  let title: String
+  let url: String
+  let description: String
+  let displayDescription: String
+  let isDescriptionPlainText: Bool
+  let imageUrl: String
+  let start: String
+  let stop: String
+  let activeFromDT: Any
+  let elements: [ToolElement]
+  let learningObjectives: [Any]
+  let topic: Topic?
+  let customFields: Any
+  let fields: Any
+  let orderNumber: Int
+  let orderNumberInTopic: Int
+  let pinned: Bool
+  let classHours: Int
+}
 
-type ToolElement = {
-  id: number;
-  title: string;
-  planPageUrl: string;
-  url: string;
-  type: string;
-  typeName: string;
-  learningToolId: number;
-  isHomework: boolean;
-  isActive: boolean;
-  iconUrl: string;
-  isResource: boolean;
-  isCompleted: boolean;
-  isFolder: boolean;
-  doneCount: number;
-  totalCount: number;
-};
+struct ToolElement: Decodable {
+  let id: Int
+  let title: String
+  let planPageUrl: String
+  let url: String
+  let type: String
+  let typeName: String
+  let learningToolId: Int
+  let isHomework: Bool
+  let isActive: Bool
+  let iconUrl: String
+  let isResource: Bool
+  let isCompleted: Bool
+  let isFolder: Bool
+  let doneCount: Int
+  let totalCount: Int
+}
 
-type Topic = {
-  name: string;
-  description: string;
-  color: string;
-  borderColor: unknown;
-  id: number;
-  url: string;
-  planCount: number;
-  start: unknown;
-  stop: unknown;
-  customFields: unknown;
-};
+struct Topic: Decodable {
+  let name: String
+  let description: String
+  let color: String
+  let borderColor: Any
+  let id: Int
+  let url: String
+  let planCount: Int
+  let start: Any
+  let stop: Any
+  let customFields: Any
+}
 ```
 
 The upstream author explicitly notes that these plan fields are inferred because the API
 is not public.
 
-### T-CoursePlanTopics
+<a id="t-courseplantopics"></a>
+### CoursePlanTopics
 
-```ts
-type CoursePlanTopics = Topic[];
+```swift
+typealias CoursePlanTopics = [Topic]
 ```
 
-### T-LegacyPlannerTopicList
+<a id="t-legacyplannertopiclist"></a>
+### LegacyPlannerTopicList
 
-```ts
-type LegacyPlannerTopicList = {
-  dataTopicId: number | string;
-  planTitle: string;
-  plansCount: number;
-  fromDate: string | null;
-  toDate: string | null;
-  attributes: {
-    id: string;
-    class: string;
-    "data-topic-id": string;
-  };
-}[];
+```swift
+struct LegacyPlannerTopic: Decodable {
+  let dataTopicId: TopicID
+  let planTitle: String
+  let plansCount: Int
+  let fromDate: String?
+  let toDate: String?
+  let attributes: Attributes
+}
+
+enum TopicID {
+  case number(Int)
+  case string(String)
+}
+
+struct Attributes: Decodable {
+  let id: String
+  let `class`: String
+  let dataTopicId: String
+}
+
+typealias LegacyPlannerTopicList = [LegacyPlannerTopic]
 ```
 
-### T-LegacyPlannerElements
+<a id="t-legacyplannerelements"></a>
+### LegacyPlannerElements
 
-```ts
-type LegacyPlannerElements = {
-  title: string;
-  date: { from: Date | null; to: Date | null };
-  description: string | null;
-  resourcesAndActivities: {
-    planId: string | undefined;
-    elementId: string | undefined;
-    link: string | undefined;
-    title: string | undefined;
-    parentFolder: string | undefined;
-    img: string | undefined;
-  }[];
-}[];
+```swift
+struct LegacyPlannerElement: Decodable {
+  let title: String
+  let date: PlannerDateRange
+  let description: String?
+  let resourcesAndActivities: [PlannerResourceActivity]
+}
+
+struct PlannerDateRange: Decodable {
+  let from: Date?
+  let to: Date?
+}
+
+struct PlannerResourceActivity: Decodable {
+  let planId: String?
+  let elementId: String?
+  let link: String?
+  let title: String?
+  let parentFolder: String?
+  let img: String?
+}
+
+typealias LegacyPlannerElements = [LegacyPlannerElement]
 ```
 
 `gridData` is scraped into `LegacyPlannerElements`; it is not returned as that JSON shape
 directly by the legacy HTTP endpoint.
 
-### T-LegacyPlannerForTopicResponse
+<a id="t-legacyplannerfortopicresponse"></a>
+### LegacyPlannerForTopicResponse
 
-```ts
-type LegacyPlannerForTopicResponse = {
-  gridData: string;
-};
+```swift
+struct LegacyPlannerForTopicResponse: Decodable {
+  let gridData: String
+}
 ```
 
 ## Tasks and daily workflow
@@ -544,30 +618,34 @@ type LegacyPlannerForTopicResponse = {
 | [`DailyWorkflowResponse`](#t-dailyworkflowresponse) | Paged `TaskDailyWorkflowSection` | [`GETpersonalTasklistDailyWorkflow.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/tasks/GETpersonalTasklistDailyWorkflow.ts) |
 | [`CourseDailyWorkflowResponse`](#t-coursedailyworkflowresponse) | Paged workflow sections or tasks | [`GETcourseTasklistDailyWorkflow.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/courses/GETcourseTasklistDailyWorkflow.ts) |
 
-### T-TasksResponse
+<a id="t-tasksresponse"></a>
+### TasksResponse
 
-```ts
-type TasksResponse = Page<Task>;
+```swift
+typealias TasksResponse = Page<Task>
 ```
 
-### T-FollowUpTasksResponse
+<a id="t-followuptasksresponse"></a>
+### FollowUpTasksResponse
 
-```ts
-type FollowUpTasksResponse = Page<FollowUpTask>;
+```swift
+typealias FollowUpTasksResponse = Page<FollowUpTask>
 ```
 
-### T-DailyWorkflowResponse
+<a id="t-dailyworkflowresponse"></a>
+### DailyWorkflowResponse
 
-```ts
-type DailyWorkflowResponse = Page<TaskDailyWorkflowSection>;
+```swift
+typealias DailyWorkflowResponse = Page<TaskDailyWorkflowSection>
 ```
 
-### T-CourseDailyWorkflowResponse
+<a id="t-coursedailyworkflowresponse"></a>
+### CourseDailyWorkflowResponse
 
-```ts
-type CourseDailyWorkflowResponse = Page<TaskDailyWorkflowSection>;
-type CompletedCourseDailyWorkflowResponse = Page<TaskDailyWorkflow>;
-type ViewAsCourseDailyWorkflowResponse = Page<TaskDailyWorkflowSection>;
+```swift
+typealias CourseDailyWorkflowResponse = Page<TaskDailyWorkflowSection>
+typealias CompletedCourseDailyWorkflowResponse = Page<TaskDailyWorkflow>
+typealias ViewAsCourseDailyWorkflowResponse = Page<TaskDailyWorkflowSection>
 ```
 
 ## Notifications, course stream, and bulletins
@@ -587,90 +665,104 @@ type ViewAsCourseDailyWorkflowResponse = Page<TaskDailyWorkflowSection>;
 | [`BulletinSubscriptionResponse`](#t-bulletinsubscriptionresponse) | HTTP response object | [`PUTlightbulletinNotifications.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/lightbulletin/PUTlightbulletinNotifications.ts) |
 | [`NotificationMutationResponse`](#t-notificationmutationresponse) | No structured body shape declared by the endpoint type | [`PUTnotificationsMarkAsRead.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/notifications/PUTnotificationsMarkAsRead.ts) |
 
-### T-TopMenuNotifications
+<a id="t-topmenunotifications"></a>
+### TopMenuNotifications
 
-```ts
-type TopMenuNotifications = {
-  notificationId: number;
-  text: string;
-  notificationUrl: string;
-  publishedDateTooltip: string;
-  publishedDate: string;
-  publishedBy: string;
-  iconUrl: string;
-  isRead: boolean;
-}[];
+```swift
+struct TopMenuNotification: Decodable {
+  let notificationId: Int
+  let text: String
+  let notificationUrl: String
+  let publishedDateTooltip: String
+  let publishedDate: String
+  let publishedBy: String
+  let iconUrl: String
+  let isRead: Bool
+}
+
+typealias TopMenuNotifications = [TopMenuNotification]
 ```
 
-### T-NotificationsResponse
+<a id="t-notificationsresponse"></a>
+### NotificationsResponse
 
-```ts
-type NotificationsResponse = Page<Notification>;
+```swift
+typealias NotificationsResponse = Page<Notification>
 ```
 
-### T-NotificationElementsResponse
+<a id="t-notificationelementsresponse"></a>
+### NotificationElementsResponse
 
-```ts
-type NotificationElementsResponse = Page<ElementLink>;
+```swift
+typealias NotificationElementsResponse = Page<ElementLink>
 ```
 
-### T-NotificationsStreamResponse
+<a id="t-notificationsstreamresponse"></a>
+### NotificationsStreamResponse
 
-```ts
-type NotificationsStreamResponse = Page<StreamItemV2>;
+```swift
+typealias NotificationsStreamResponse = Page<StreamItemV2>
 ```
 
-### T-CourseStreamResponse
+<a id="t-coursestreamresponse"></a>
+### CourseStreamResponse
 
-```ts
-type CourseStreamResponse = Page<StreamItemV2>;
+```swift
+typealias CourseStreamResponse = Page<StreamItemV2>
 ```
 
-### T-CourseBulletinsResponse
+<a id="t-coursebulletinsresponse"></a>
+### CourseBulletinsResponse
 
-```ts
-type CourseBulletinsResponse = Page<LightBulletinV2>;
+```swift
+typealias CourseBulletinsResponse = Page<LightBulletinV2>
 ```
 
-### T-Bulletin
+<a id="t-bulletin"></a>
+### Bulletin
 
-```ts
-type Bulletin = LightBulletinV2;
+```swift
+typealias Bulletin = LightBulletinV2
 ```
 
-### T-BulletinCommentsResponse
+<a id="t-bulletincommentsresponse"></a>
+### BulletinCommentsResponse
 
-```ts
-type BulletinCommentsResponse = Page<Comment>;
+```swift
+typealias BulletinCommentsResponse = Page<Comment>
 ```
 
-### T-BulletinComment
+<a id="t-bulletincomment"></a>
+### BulletinComment
 
-```ts
-type BulletinComment = Comment;
+```swift
+typealias BulletinComment = Comment
 ```
 
-### T-BulletinCommentUpdateResponse
+<a id="t-bulletincommentupdateresponse"></a>
+### BulletinCommentUpdateResponse
 
-```ts
-type BulletinCommentUpdateResponse = HttpResponseMessage;
+```swift
+typealias BulletinCommentUpdateResponse = HttpResponseMessage
 ```
 
-### T-BulletinSubscriptionResponse
+<a id="t-bulletinsubscriptionresponse"></a>
+### BulletinSubscriptionResponse
 
-```ts
-type BulletinSubscriptionResponse = HttpResponseMessage;
+```swift
+typealias BulletinSubscriptionResponse = HttpResponseMessage
 ```
 
-### T-NotificationMutationResponse
+<a id="t-notificationmutationresponse"></a>
+### NotificationMutationResponse
 
-```ts
-type NotificationMutationResponse = unknown; // No response-body model is declared.
+```swift
+typealias NotificationMutationResponse = Any // No response-body model is declared.
 ```
 
 The add-comment endpoint returns `Comment`; update/delete/subscription endpoints are
 declared as `HttpResponseMessage`. The body for add/update is
-`UpdatableLightBulletinCommentUpdateV1`; subscription body is `{isSubscribed: boolean}`.
+`UpdatableLightBulletinCommentUpdateV1`; subscription body is `{isSubscribed: Bool}`.
 
 ## Messages and instant messages
 
@@ -687,87 +779,101 @@ declared as `HttpResponseMessage`. The body for add/update is
 | [`MessageAttachmentResponse`](#t-messageattachmentresponse) | Array of string pairs | [`POSTmessageAttachment.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages/POSTmessageAttachment.ts) |
 | [`MessageMutationResponse`](#t-messagemutationresponse) | No structured body declared for thread edits/deletes/restore | Endpoint type definitions in [`messages`](https://github.com/DanielZ1337/ITSDU/tree/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/messages) |
 
-### T-MessagesResponse
+<a id="t-messagesresponse"></a>
+### MessagesResponse
 
-```ts
-type MessagesResponse = Page<{
-  MessageId: number;
-  From: PersonSimple;
-  DateReceived: Date;
-  Subject: string;
-  PreviewText: string;
-  MessageUrl: string;
-  ContentUrl: string;
-  HasAttachments: boolean;
-  IsRead: boolean;
-  IsForwarded: boolean;
-  LastForwardedDate: Date;
-  IsReplied: boolean;
-  LastRepliedDate: Date;
-}>;
+```swift
+struct Message: Decodable {
+  let MessageId: Int
+  let From: PersonSimple
+  let DateReceived: Date
+  let Subject: String
+  let PreviewText: String
+  let MessageUrl: String
+  let ContentUrl: String
+  let HasAttachments: Bool
+  let IsRead: Bool
+  let IsForwarded: Bool
+  let LastForwardedDate: Date
+  let IsReplied: Bool
+  let LastRepliedDate: Date
+}
+
+typealias MessagesResponse = Page<Message>
 ```
 
-### T-MessageThreadsV2Response
+<a id="t-messagethreadsv2response"></a>
+### MessageThreadsV2Response
 
-```ts
-type MessageThreadsV2Response = Page<InstantMessageThread>;
+```swift
+typealias MessageThreadsV2Response = Page<InstantMessageThread>
 ```
 
-### T-MessageThreadsV3Response
+<a id="t-messagethreadsv3response"></a>
+### MessageThreadsV3Response
 
-```ts
-type MessageThreadsV3Response = {
-  Threads: Page<InstantMessageThread>;
-  HasMore: boolean;
-};
+```swift
+struct MessageThreadsV3Response: Decodable {
+  let Threads: Page<InstantMessageThread>
+  let HasMore: Bool
+}
 ```
 
-### T-MessageThread
+<a id="t-messagethread"></a>
+### MessageThread
 
-```ts
-type MessageThread = InstantMessageThread;
+```swift
+typealias MessageThread = InstantMessageThread
 ```
 
-### T-ThreadMessagesResponse
+<a id="t-threadmessagesresponse"></a>
+### ThreadMessagesResponse
 
-```ts
-type ThreadMessagesResponse = {
-  Messages: EntityList<InstantMessage>;
-  HasMore: boolean;
-};
+```swift
+struct ThreadMessagesResponse: Decodable {
+  let Messages: EntityList<InstantMessage>
+  let HasMore: Bool
+}
 ```
 
-### T-MessageRecipients
+<a id="t-messagerecipients"></a>
+### MessageRecipients
 
-```ts
-type MessageRecipients = InstantMessageRecipient[];
+```swift
+typealias MessageRecipients = [InstantMessageRecipient]
 ```
 
-### T-UnreadInstantMessageCount
+<a id="t-unreadinstantmessagecount"></a>
+### UnreadInstantMessageCount
 
-```ts
-type UnreadInstantMessageCount = number;
+```swift
+typealias UnreadInstantMessageCount = Int
 ```
 
-### T-SentMessageThread
+<a id="t-sentmessagethread"></a>
+### SentMessageThread
 
-```ts
-type SentMessageThread = InstantMessageThread;
+```swift
+typealias SentMessageThread = InstantMessageThread
 ```
 
-### T-MessageAttachmentResponse
+<a id="t-messageattachmentresponse"></a>
+### MessageAttachmentResponse
 
-```ts
-type MessageAttachmentResponse = {
-  m_Item1: string;
-  m_Item2: string;
-}[];
+```swift
+struct MessageAttachment: Decodable {
+  let m_Item1: String
+  let m_Item2: String
+}
+
+typealias MessageAttachmentResponse = [MessageAttachment]
 ```
 
-### T-MessageMutationResponse
+<a id="t-messagemutationresponse"></a>
+### MessageMutationResponse
 
-```ts
-type MessageMutationResponse = void; // No response-body type declared by ITSDU.
+```swift
+typealias MessageMutationResponse = Void // No response-body type declared by ITSDU.
 ```
 
 ## External and ITSDU-owned integrations
@@ -782,71 +888,111 @@ These are catalogued in the main guide for context but are not itslearning API r
 | [`PreviousMessagesResponse`](#t-previousmessagesresponse) | Paged chat messages | [`GETpreviousMessages.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/AI/GETpreviousMessages.ts) |
 | [`AIMessageResponse`](#t-aimessageresponse) | No response body type declared | [`POSTnewAIMessage.ts`](https://github.com/DanielZ1337/ITSDU/blob/32821814ee68f7bc7fdb39ff90a892f235d0914a/src/types/api-types/AI/POSTnewAIMessage.ts) |
 
-### T-LinkPreview
+<a id="t-linkpreview"></a>
+### LinkPreview
 
-```ts
-type LinkPreview = {
-  meta: {
-    description: string;
-    title: string;
-    site: string;
-    author: string;
-    keywords: string;
-    canonical: string;
-  };
-  links: {
-    thumbnail: { href: string; type: string; rel: string[]; media: { width: number; height: number } }[];
-    icon: { href: string; rel: string[]; type: string; media: { width: number; height: number } }[];
-  };
-  rel: [];
-};
+```swift
+struct LinkPreview: Decodable {
+  let meta: LinkPreviewMetadata
+  let links: LinkPreviewLinks
+  let rel: [Any]
+}
+
+struct LinkPreviewMetadata: Decodable {
+  let description: String
+  let title: String
+  let site: String
+  let author: String
+  let keywords: String
+  let canonical: String
+}
+
+struct LinkPreviewLinks: Decodable {
+  let thumbnail: [LinkPreviewAsset]
+  let icon: [LinkPreviewAsset]
+}
+
+struct LinkPreviewAsset: Decodable {
+  let href: String
+  let type: String
+  let rel: [String]
+  let media: LinkPreviewDimensions
+}
+
+struct LinkPreviewDimensions: Decodable {
+  let width: Int
+  let height: Int
+}
 ```
 
-### T-CheckFileResponse
+<a id="t-checkfileresponse"></a>
+### CheckFileResponse
 
-```ts
-type CheckFileResponse = {
-  files: { elementId: number; timestamp: unknown; filename: string | null }[];
-  pageIndex: number;
-  pageSize: number;
-};
+```swift
+struct CheckFileResponse: Decodable {
+  let files: [CheckedFile]
+  let pageIndex: Int
+  let pageSize: Int
+}
+
+struct CheckedFile: Decodable {
+  let elementId: Int
+  let timestamp: Any
+  let filename: String?
+}
 ```
 
 This endpoint is hosted by ITSDU, not itslearning.
 
-### T-PreviousChatsResponse
+<a id="t-previouschatsresponse"></a>
+### PreviousChatsResponse
 
-```ts
-type PreviousChatsResponse = {
-  files: { elementId: number; timestamp: Date; filename: string | null }[];
-  pageIndex: number;
-  pageSize: number;
-  totalFiles: number;
-};
+```swift
+struct PreviousChatsResponse: Decodable {
+  let files: [PreviousChat]
+  let pageIndex: Int
+  let pageSize: Int
+  let totalFiles: Int
+}
+
+struct PreviousChat: Decodable {
+  let elementId: Int
+  let timestamp: Date
+  let filename: String?
+}
 ```
 
-### T-PreviousMessagesResponse
+<a id="t-previousmessagesresponse"></a>
+### PreviousMessagesResponse
 
-```ts
-type PreviousMessagesResponse = {
-  previousMessages: {
-    id: number;
-    content: string;
-    userId: number;
-    elementId: number;
-    role: "user" | "system";
-    timestamp: Date;
-  }[];
-  totalMessages: number;
-  pageSize: number;
-  pageIndex: number;
-};
+```swift
+struct PreviousMessagesResponse: Decodable {
+  let previousMessages: [PreviousMessage]
+  let totalMessages: Int
+  let pageSize: Int
+  let pageIndex: Int
+}
+
+struct PreviousMessage: Decodable {
+  let id: Int
+  let content: String
+  let userId: Int
+  let elementId: Int
+  let role: MessageRole
+  let timestamp: Date
+}
+
+enum MessageRole: String, Decodable {
+  case user
+  case system
+}
 ```
 
-### T-AIMessageResponse
+<a id="t-aimessageresponse"></a>
+### AIMessageResponse
 
-```ts
-type AIMessageResponse = unknown; // The caller declares no response type.
+```swift
+typealias AIMessageResponse = Any // The caller declares no response type.
 ```
 
 ## Opaque vendor entities
@@ -865,5 +1011,5 @@ definition. Their exact shapes can be followed from this
 `HttpResponseMessage`, `InstantMessageThread`, `InstantMessage`, and
 `InstantMessageRecipient`.
 
-`void` and `unknown` are deliberate where the endpoint definition does not declare a
+`Void` and `Any` are deliberate where the endpoint definition does not declare a
 response schema. They should not be read as a claim that the server returns no data.

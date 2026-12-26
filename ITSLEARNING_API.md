@@ -15,8 +15,9 @@ and response shapes may change or be unavailable on another site.
   query parameter. The app's shared request helper adds it to GETs and mutations.
 - `PageIndex`/`PageSize` generally use zero-based page indexes; the client allows page sizes
   up to 100. Follow the endpoint's own behavior because not all routes paginate the same way.
-- Response descriptions are intentionally high-level. The source repository's
-  `src/types/api-types` files contain the closest available field-level TypeScript shapes.
+- Response descriptions are intentionally high-level. The companion guide presents
+  Swift-like response types based on the closest field-level definitions in
+  `src/types/api-types`.
 
 ## Authentication and site discovery
 
@@ -149,7 +150,7 @@ its task status filter types may not match the API's actual documentation.
 | POST | `{site}/restapi/personal/lightbulletins/{lightBulletinId}/comments/v2` | Add a comment; JSON body is a light-bulletin comment update object. Returns [BulletinComment](docs/ITSLEARNING_API_TYPES.md#t-bulletincomment). |
 | PUT | `{site}/restapi/personal/lightbulletins/comments/{commentId}/v2` | Update a comment; JSON body is a light-bulletin comment update object. Returns [BulletinCommentUpdateResponse](docs/ITSLEARNING_API_TYPES.md#t-bulletincommentupdateresponse). |
 | DELETE | `{site}/restapi/personal/lightbulletins/comments/{commentId}/v1` | Delete a comment; returns [BulletinCommentUpdateResponse](docs/ITSLEARNING_API_TYPES.md#t-bulletincommentupdateresponse). |
-| PUT | `{site}/restapi/personal/lightbulletins/{lightBulletinId}/comments/subscription/v1` | Set comment subscription; body: `{isSubscribed: boolean}`. Returns [BulletinSubscriptionResponse](docs/ITSLEARNING_API_TYPES.md#t-bulletinsubscriptionresponse). |
+| PUT | `{site}/restapi/personal/lightbulletins/{lightBulletinId}/comments/subscription/v1` | Set comment subscription; body: `{isSubscribed: Bool}`. Returns [BulletinSubscriptionResponse](docs/ITSLEARNING_API_TYPES.md#t-bulletinsubscriptionresponse). |
 
 Stream and list responses are generally paged `EntityArray` objects. Some endpoints expose
 `StreamItemV2` records; exact notification/bulletin schemas are represented in the
